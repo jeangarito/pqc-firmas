@@ -1,0 +1,8 @@
+# Claves privadas: nunca al repo
+*.sk
+private.pem
+*_private.pem
+# Salidas generadas por los ejemplos
+demo/
+*.bin
+__pycache__/
