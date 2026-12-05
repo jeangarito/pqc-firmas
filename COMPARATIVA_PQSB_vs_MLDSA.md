@@ -1,4 +1,4 @@
-# PQSB (Espresso Systems) vs ML-DSA (y Kindelia): caminos post-cuánticos
+# PQSB (Espresso Systems) vs ML-DSA (y Kindelia, Solana): caminos post-cuánticos
 
 Comparación entre el enfoque de este repo (**ML-DSA**, firmas basadas en
 retículos) y **Practical Quantum Safe Bitcoin (PQSB)** de Espresso Systems
@@ -175,3 +175,59 @@ dos veces.
 **Nota:** cualquier token "Kindelia" que circule hoy en Solana u otras cadenas
 no es del proyecto: el autor prometió no ganar dinero con el lanzamiento, y la
 red aún no existe.
+
+---
+
+## Cuarto caso: Solana (hoja de ruta, dic 2026)
+
+Fuente: anuncio "How Solana is going post-quantum" (imagen difundida en X). Se
+resume tal cual lo afirma el anuncio, sin verificación independiente.
+
+**Lo que dice:**
+- Firmas post-cuánticas funcionando en un cluster de pruebas desde oct 2026
+  (18,5k TPS). Objetivo para mainnet: 31 mar 2027 (activos) y fin de 2027
+  (consenso).
+- **Transaction v1** (sept 2026): tamaño máximo de transacción de 1 232 a
+  **4 096 bytes**, para que quepan firmas post-cuánticas.
+- **Claves de respaldo:** cada titular registra de antemano claves de
+  recuperación en **varios esquemas NIST** (el anuncio dice tres, sin nombrarlos).
+  Si uno se rompe, la red deja de aceptarlo y pasa a otra clave del titular.
+- **Ed25519-PoKoS** (Anza): prueba de conocimiento cero de que posees la clave,
+  válida incluso si se rompe la curva.
+- **Quantumglow:** sustituye BLS12-381 en el consenso (Alpenglow) por un esquema
+  **hash-based** que cabe en un solo paquete.
+
+### Qué firma cabe en 4 096 bytes
+
+| Esquema | Firma | Clave pública | ¿Firma cabe? |
+|---|---|---|---|
+| Falcon-512 (FN-DSA) | 666 | 897 | ✅ de sobra |
+| WOTS (Kindelia) | 1 024 | 32 | ✅ |
+| ML-DSA-44 | 2 420 | 1 312 | ✅ (firma + clave también) |
+| ML-DSA-65 | 3 309 | 1 952 | ✅ solo la firma; con la clave no |
+| **ML-DSA-87 (este repo)** | **4 627** | 2 592 | ❌ |
+| SLH-DSA-128s (SPHINCS+) | 7 856 | 32 | ❌ |
+
+La transacción lleva además cuentas, instrucciones, etc., así que el margen real
+es menor. Conclusión práctica: el ML-DSA-87 de este repo (nivel 5) **no entra**
+en una transacción de Solana; una cadena usará ML-DSA-44/65 o Falcon.
+
+### Crypto-agility (Solana) vs "V1 es final" (Kindelia)
+
+| | Kindelia | Solana |
+|---|---|---|
+| Esquemas | uno (WOTS sobre SHA3-256) | varios NIST registrados a la vez |
+| Si el esquema cae | no hay plan B: el protocolo no cambia | la red lo desactiva y usa otra clave |
+| Apuesta | no necesitar cambios nunca | poder cambiar rápido |
+
+Las dos son coherentes: Kindelia minimiza supuestos (solo un hash) para no tener
+que cambiar; Solana asume que algún esquema puede caer y se prepara para rotar.
+
+### Por qué tu seed phrase te protege
+
+En Ed25519 la clave privada se **deriva con un hash (SHA-512) desde la semilla**.
+Un ordenador cuántico podría sacar el escalar de la curva a partir de la clave
+pública (Shor), pero no invertir el hash para llegar a la semilla. Por eso, con
+una prueba de conocimiento cero sobre la semilla (PoKoS), el dueño legítimo
+puede demostrar que lo es sin revelarla. **Si tu wallet viene de una seed
+phrase, guárdala offline: es tu seguro cuántico.**
