@@ -1,4 +1,4 @@
-# PQSB (Espresso Systems) vs ML-DSA: dos caminos post-cuánticos
+# PQSB (Espresso Systems) vs ML-DSA (y Kindelia): caminos post-cuánticos
 
 Comparación entre el enfoque de este repo (**ML-DSA**, firmas basadas en
 retículos) y **Practical Quantum Safe Bitcoin (PQSB)** de Espresso Systems
@@ -132,3 +132,46 @@ No es "una mejor que otra": PQSB resuelve el problema concreto de "proteger mis
 bitcoins contra cuánticos **sin esperar a un soft fork**", y ML-DSA resuelve el
 de "firmar cualquier cosa con un estándar probado". Mismo objetivo de fondo
 (resistir a cuánticos), dos familias y dos nichos distintos.
+
+---
+
+## Tercer caso: Kindelia (WOTS)
+
+Kindelia (https://github.com/kindelia/Kindelia, `PAPER.md` §3.2) es una cadena
+nueva de Victor Taelin que usa **firmas Winternitz de un solo uso (WOTS)** sobre
+SHA3-256: 32 cadenas de 8 bits, en variante *constant-sum* (los 32 bytes del
+digest deben sumar 4 080; el firmante prueba `salt` hasta que cuadra, unos
+~1 000 intentos). Firma de **1 024 bytes**, verificación de 4 080 hashes (< 2 ms).
+
+Está en la misma familia que PQSB (solo hashes, un solo uso) pero en otro nicho:
+como es una cadena nueva, no tiene que encajar en Bitcoin Script, y podría haber
+elegido ML-DSA. No lo hizo porque quiere que **todo** el protocolo descanse en un
+único primitivo (SHA3-256) y que el cliente completo quepa en < 10k líneas.
+
+| | ML-DSA-87 (este repo) | Kindelia (WOTS) | PQSB |
+|---|---|---|---|
+| Base | Retículos | Solo SHA3-256 | Solo hashes |
+| Usos por clave | Ilimitados | **Uno** (cada tx trae `next`, la clave siguiente) | **Uno** |
+| Firma | 4 627 bytes | 1 024 bytes | variable (~1–10 KB on-chain) |
+| Firmar | directo, ms | buscar `salt` (~1 000 hashes) | buscar puzzle (s – min) |
+| Dónde | cualquier cosa | su propia cadena nueva | Bitcoin actual, sin soft fork |
+| Madurez | estándar NIST | testnet hecha en 2 días, código escrito por IA sin revisar (según su autor) | experimental, sin auditar |
+
+**Ojo:** reutilizar una clave WOTS dos veces baja el coste de falsificar a unos
+~2^49 hashes según el paper (alcanzable). `wots_demo.py` lo calcula exactamente
+para dos firmas concretas.
+
+Pruébalo:
+
+```bash
+python3 wots_demo.py
+```
+
+La demo implementa el esquema del paper desde cero (~100 líneas, solo `hashlib`):
+firma, verifica, rechaza un mensaje alterado, rechaza el truco de "avanzar una
+cadena" (gracias a la suma fija) y calcula cuánto se debilita la clave al firmar
+dos veces.
+
+**Nota:** cualquier token "Kindelia" que circule hoy en Solana u otras cadenas
+no es del proyecto: el autor prometió no ganar dinero con el lanzamiento, y la
+red aún no existe.

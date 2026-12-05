@@ -27,6 +27,17 @@ python3 pqc_firma.py sign --sk alice.sk --fichero documento.pdf --out documento.
 python3 pqc_firma.py verify --fichero firmado.txt
 ```
 
+## Extra: firma hash-based de un solo uso (WOTS)
+
+`wots_demo.py` implementa desde cero la firma Winternitz que usa Kindelia
+(solo SHA3-256, 1 024 bytes, una firma por clave) y muestra por qué no se puede
+reutilizar la clave. Comparativa con ML-DSA y PQSB en
+[`COMPARATIVA_PQSB_vs_MLDSA.md`](COMPARATIVA_PQSB_vs_MLDSA.md).
+
+```bash
+python3 wots_demo.py
+```
+
 ## Algoritmos (`--alg`)
 
 | Nombre | Familia | Firma aprox. | Notas |
